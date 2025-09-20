@@ -115,16 +115,26 @@ document.addEventListener("DOMContentLoaded", () => {
         (!genreValue || p.genre === genreValue)
       );
     });
-    index = 0;
-    renderPost(index);
   }
 
-  filterAuthor.addEventListener("change", applyFilters);
-  filterGenre.addEventListener("change", applyFilters);
+  filterAuthor.addEventListener("change", () => {
+    applyFilters();
+    index = 0;
+    renderPost(index);
+  });
+
+  filterGenre.addEventListener("change", () => {
+    applyFilters();
+    index = 0;
+    renderPost(index);
+  });
+
   clearFilters.addEventListener("click", () => {
     filterAuthor.value = "";
     filterGenre.value = "";
     applyFilters();
+    index = 0;
+    renderPost(index);
   });
 
   fetch("./data/post.json")
@@ -163,10 +173,23 @@ document.addEventListener("DOMContentLoaded", () => {
       filteredPosts = [...posts];
       filteredPosts.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
 
-      // Si hay parámetros, aplicamos filtros de inmediato
+      // PRIMERO aplicar filtros
       applyFilters();
 
-      index = 0;
+      // DESPUÉS buscar la canción específica por slug
+      const hash = location.hash.replace("#", "");
+      index = 0; // valor por defecto
+
+      if (hash && !["author", "reflection", "listen"].includes(hash)) {
+        const targetIndex = filteredPosts.findIndex(
+          (post) => post.slug === hash
+        );
+        if (targetIndex !== -1) {
+          index = targetIndex;
+        }
+      }
+
+      // FINALMENTE renderizar
       renderPost(index);
 
       const h = location.hash.replace("#", "");
